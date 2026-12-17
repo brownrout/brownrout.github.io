@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eric Brownrout</title>
+  <meta name="description" content="Eric Brownrout is building Frigade in San Francisco, and makes things like Ribbie and Yogurt for fun.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="fonts/OverusedGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <base target="_blank">
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>Hey, I'm Eric.</h1>
+      <p>I live in San Francisco, and I'm building <a href="https://frigade.com">Frigade</a>, an AI agent that learns a product and guides people through it.</p>
+      <p>Say hello on <a href="https://www.linkedin.com/in/ericbrownrout/">LinkedIn</a>, or find me on <a href="https://github.com/brownrout">GitHub</a>.</p>
+    </header>
+
+    <article class="project">
+      <header class="project-head">
+        <h2><a href="https://frigade.com">Frigade</a></h2>
+      </header>
+      <p>Frigade lives inside your product. It learns the product by using it, answers questions and walks users through it.</p>
+      <div class="gallery">
+        <div class="track">
+          <figure class="slide"><video controls playsinline preload="none" poster="assets/frigade-assistant.webp" width="1600" height="900" aria-label="Frigade Assistant launch video" data-length="1:30"><source src="assets/frigade-assistant.mp4" type="video/mp4"></video></figure>
+          <figure class="slide"><video controls playsinline preload="none" poster="assets/frigade-api.webp" width="1600" height="900" aria-label="Frigade Assist API launch video" data-length="1:46"><source src="assets/frigade-api.mp4" type="video/mp4"></video></figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="project">
+      <header class="project-head">
+        <h2><a href="https://yogurt.so">Yogurt</a></h2>
+      </header>
+      <p>Yogurt takes meeting notes with AI that runs on your own computer. No bot joins the call. It's free and <a href="https://github.com/FrigadeHQ/yogurt">open source</a>.</p>
+      <div class="gallery">
+        <div class="track">
+          <figure class="slide"><video controls playsinline preload="none" poster="assets/yogurt-film.webp" width="1600" height="900" aria-label="Yogurt launch film" data-length="0:47"><source src="assets/yogurt-launch-film.mp4" type="video/mp4"></video></figure>
+          <figure class="slide"><picture><source srcset="assets/yogurt-app-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/yogurt-app-light.webp" width="1600" height="900" alt="The Yogurt app with a meeting called Launch planning and an answer from Ask beside it" loading="lazy" decoding="async"></picture></figure>
+        </div>
+      </div>
+    </article>
+
+    <article class="project">
+      <header class="project-head">
+        <h2><a href="https://ribbie.tv">Ribbie</a></h2>
+      </header>
+      <p>Ribbie turns live baseball into an 8-bit broadcast, pitch by pitch, with every stadium and player drawn in pixel art. <a href="https://techcrunch.com/2026/06/23/ribbie-turns-real-time-baseball-stats-into-arcade-like-pixel-art-broadcasts/">TechCrunch wrote about it</a>.</p>
+      <div class="gallery">
+        <div class="track">
+          <figure class="slide"><video controls playsinline loop muted preload="none" poster="assets/ribbie-home-run.webp" width="1600" height="900" aria-label="Oneil Cruz hits a 422 foot home run at Wrigley Field in Ribbie" data-length="0:14"><source src="assets/ribbie-home-run.mp4" type="video/mp4"></video></figure>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <p>© 2026 Eric Brownrout</p>
+  </footer>
+  <script>
+    // Each gallery: arrows step through it on hover, the dots follow the swipe as it happens, and swiping works too.
+    // Videos start as a poster with a Play pill; the native controls come in once it plays.
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const chevron = d => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const button = (cls, label, html, onClick) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.setAttribute("aria-label", label);
+      b.innerHTML = html;
+      b.addEventListener("click", onClick);
+      return b;
+    };
+    for (const g of document.querySelectorAll(".gallery")) {
+      const track = g.querySelector(".track"), slides = [...track.children];
+      let i = 0, dots = [], prev, next;
+      const update = () => {
+        i = slides.reduce((best, s, n) => Math.abs(s.offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - track.scrollLeft) ? n : best, 0);
+        dots.forEach((d, n) => d.setAttribute("aria-current", n === i));
+        if (prev) { prev.disabled = i === 0; next.disabled = i === slides.length - 1; }
+      };
+      for (const v of g.querySelectorAll("video")) {
+        v.controls = false;
+        const play = button("play", "Play " + v.getAttribute("aria-label"), `<span class="pill">Play<span class="len">${v.dataset.length}</span></span>`, () => {
+          play.remove();
+          v.controls = true;
+          v.play();
+        });
+        v.after(play);
+      }
+      if (slides.length > 1) {
+        const go = n => track.scrollTo({ left: slides[n].offsetLeft, behavior: still.matches ? "auto" : "smooth" });
+        const name = s => s.querySelector("video")?.getAttribute("aria-label") ?? s.querySelector("img").alt;
+        prev = button("step prev", "Previous", chevron("M10 3 5 8l5 5"), () => go(i - 1));
+        next = button("step next", "Next", chevron("M6 3l5 5-5 5"), () => go(i + 1));
+        const row = document.createElement("div");
+        row.className = "dots";
+        dots = slides.map((s, n) => row.appendChild(button("", "Show " + name(s), "", () => go(n))));
+        g.append(prev, next, row);
+        // --on is how much each dot is "here", from 0 to 1, so the pill stretches across mid-swipe.
+        // A video stops the moment its slide starts to move, not once the next one settles.
+        const paint = () => {
+          const p = track.scrollLeft / (slides[1].offsetLeft - slides[0].offsetLeft);
+          dots.forEach((d, n) => d.style.setProperty("--on", Math.max(0, 1 - Math.abs(p - n))));
+          slides.forEach((s, n) => Math.abs(p - n) > 0.01 && s.querySelector("video")?.pause());
+        };
+        let settle;
+        track.addEventListener("scroll", () => { paint(); clearTimeout(settle); settle = setTimeout(update, 80); }, { passive: true });
+        paint();
+      }
+      update();
+    }
+  </script>
+</body>
+</html>
